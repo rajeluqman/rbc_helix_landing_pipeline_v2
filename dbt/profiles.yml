@@ -1,0 +1,7 @@
+helix_lending:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../output/helix.duckdb
+      threads: 4

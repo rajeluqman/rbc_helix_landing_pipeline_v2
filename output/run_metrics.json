@@ -1,0 +1,83 @@
+{
+  "run_id": "1a24e453-6aff-4053-8b80-1eba9f433b73",
+  "run_timestamp": "2026-06-25T23:50:37.278975+00:00",
+  "phase": "full",
+  "duration_sec": 44.43,
+  "stages": [
+    {
+      "stage": "ingest",
+      "rows_in": 0,
+      "rows_out": 84816,
+      "quarantined": 0
+    },
+    {
+      "stage": "clean_loans",
+      "rows_in": 10030,
+      "rows_out": 9979,
+      "quarantined": 37
+    },
+    {
+      "stage": "clean_payments",
+      "rows_in": 74786,
+      "rows_out": 74428,
+      "quarantined": 328
+    },
+    {
+      "stage": "model",
+      "rows_in": 84407,
+      "rows_out": 84407,
+      "quarantined": 0
+    }
+  ],
+  "dq": {
+    "overall_passed": true,
+    "checks": {
+      "freshness": {
+        "passed": false,
+        "severity": "WARNING",
+        "loans_max_date": "2025-06-01",
+        "payments_max_ts": "2025-08-01T04:35:00+00:00",
+        "loans_days_stale": 389,
+        "payments_days_stale": 328
+      },
+      "completeness": {
+        "passed": true,
+        "severity": "OK",
+        "null_counts": {
+          "loans.loan_id": 0,
+          "loans.origination_date": 0,
+          "loans.principal_amount": 0,
+          "loans.interest_rate": 0,
+          "loans.term_months": 0,
+          "loans.product_type": 0,
+          "loans.status": 0,
+          "payments.payment_id": 0,
+          "payments.loan_id": 0,
+          "payments.amount": 0,
+          "payments.timestamp": 0
+        },
+        "critical_failures": []
+      },
+      "uniqueness": {
+        "passed": true,
+        "severity": "OK",
+        "loan_id_duplicates": 0,
+        "payment_id_duplicates": 0
+      },
+      "referential_integrity": {
+        "passed": true,
+        "severity": "OK",
+        "orphan_payment_count": 0,
+        "orphan_loan_ids": []
+      }
+    }
+  },
+  "gate": {
+    "status": "OPEN",
+    "mode": "approved",
+    "required_hash": "56e786a806e8b6cf99babb7cb15ed7e710133a98ed991130ea01ca3f3dd02085",
+    "approved_by": "Luqman Raj"
+  },
+  "failures": [],
+  "status": "SUCCESS"
+}

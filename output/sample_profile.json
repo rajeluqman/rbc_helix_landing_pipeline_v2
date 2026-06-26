@@ -1,0 +1,190 @@
+{
+  "manifest": {
+    "rate": 0.01,
+    "seed": 42,
+    "population": {
+      "loans": 10030,
+      "payments": 74786
+    },
+    "sample": {
+      "loans": 183,
+      "payments": 1265
+    },
+    "loan_strata": {
+      "auto | active": {
+        "population": 1248,
+        "population_pct": 12.443,
+        "sample": 13,
+        "sample_pct": 13.0
+      },
+      "auto | charged_off": {
+        "population": 327,
+        "population_pct": 3.26,
+        "sample": 3,
+        "sample_pct": 3.0
+      },
+      "auto | closed": {
+        "population": 602,
+        "population_pct": 6.002,
+        "sample": 6,
+        "sample_pct": 6.0
+      },
+      "auto | default": {
+        "population": 310,
+        "population_pct": 3.091,
+        "sample": 3,
+        "sample_pct": 3.0
+      },
+      "mortgage | active": {
+        "population": 1282,
+        "population_pct": 12.782,
+        "sample": 13,
+        "sample_pct": 13.0
+      },
+      "mortgage | charged_off": {
+        "population": 304,
+        "population_pct": 3.031,
+        "sample": 3,
+        "sample_pct": 3.0
+      },
+      "mortgage | closed": {
+        "population": 608,
+        "population_pct": 6.062,
+        "sample": 6,
+        "sample_pct": 6.0
+      },
+      "mortgage | default": {
+        "population": 316,
+        "population_pct": 3.151,
+        "sample": 3,
+        "sample_pct": 3.0
+      },
+      "personal | active": {
+        "population": 1251,
+        "population_pct": 12.473,
+        "sample": 13,
+        "sample_pct": 13.0
+      },
+      "personal | charged_off": {
+        "population": 313,
+        "population_pct": 3.121,
+        "sample": 3,
+        "sample_pct": 3.0
+      },
+      "personal | closed": {
+        "population": 608,
+        "population_pct": 6.062,
+        "sample": 6,
+        "sample_pct": 6.0
+      },
+      "personal | default": {
+        "population": 325,
+        "population_pct": 3.24,
+        "sample": 3,
+        "sample_pct": 3.0
+      },
+      "student | active": {
+        "population": 1313,
+        "population_pct": 13.091,
+        "sample": 13,
+        "sample_pct": 13.0
+      },
+      "student | charged_off": {
+        "population": 289,
+        "population_pct": 2.881,
+        "sample": 3,
+        "sample_pct": 3.0
+      },
+      "student | closed": {
+        "population": 611,
+        "population_pct": 6.092,
+        "sample": 6,
+        "sample_pct": 6.0
+      },
+      "student | default": {
+        "population": 323,
+        "population_pct": 3.22,
+        "sample": 3,
+        "sample_pct": 3.0
+      }
+    },
+    "loan_edge_coverage": {
+      "conflicting_duplicate": {
+        "population": 32,
+        "in_sample": 32
+      },
+      "malformed_borrower_info": {
+        "population": 45,
+        "in_sample": 45
+      },
+      "negative_principal": {
+        "population": 5,
+        "in_sample": 5
+      },
+      "date_format_variant": {
+        "population": 3,
+        "in_sample": 3
+      }
+    },
+    "stratified_loan_count": 100,
+    "edge_overlay_loan_count": 85,
+    "payment_coverage": {
+      "followed_from_sampled_loans": 1235,
+      "forced_edge_overlay": 30,
+      "orphan_in_population": 100,
+      "orphan_in_sample": 10,
+      "null_amount_in_population": 75,
+      "has_tz_in_sample": 1008,
+      "missing_tz_in_sample": 257
+    }
+  },
+  "sample_dq": {
+    "overall_passed": true,
+    "checks": {
+      "freshness": {
+        "passed": false,
+        "severity": "WARNING",
+        "loans_max_date": "2025-05-22",
+        "payments_max_ts": "2025-07-27T09:10:00+00:00",
+        "loans_days_stale": 399,
+        "payments_days_stale": 333
+      },
+      "completeness": {
+        "passed": true,
+        "severity": "OK",
+        "null_counts": {
+          "loans.loan_id": 0,
+          "loans.origination_date": 0,
+          "loans.principal_amount": 0,
+          "loans.interest_rate": 0,
+          "loans.term_months": 0,
+          "loans.product_type": 0,
+          "loans.status": 0,
+          "payments.payment_id": 0,
+          "payments.loan_id": 0,
+          "payments.amount": 0,
+          "payments.timestamp": 0
+        },
+        "critical_failures": []
+      },
+      "uniqueness": {
+        "passed": true,
+        "severity": "OK",
+        "loan_id_duplicates": 0,
+        "payment_id_duplicates": 0
+      },
+      "referential_integrity": {
+        "passed": true,
+        "severity": "OK",
+        "orphan_payment_count": 0,
+        "orphan_loan_ids": []
+      }
+    }
+  },
+  "sample_quarantine": {
+    "conflicting_duplicate": 32,
+    "negative_principal": 5,
+    "orphan_payment": 173,
+    "null_amount": 13
+  }
+}

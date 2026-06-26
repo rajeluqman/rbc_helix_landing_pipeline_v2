@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/.user.yml
+.env
+
+# personal interview prep — not for the submitted repo
+INTERVIEW_PLAYBOOK.md
+# keep output/ committed (it's a required deliverable) but ignore the sign-off tokens
+output/SIGN_OFF.required
+output/SIGN_OFF.approved

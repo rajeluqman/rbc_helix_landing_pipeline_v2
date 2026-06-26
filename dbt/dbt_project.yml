@@ -1,0 +1,10 @@
+name: helix_lending
+version: "1.0.0"
+profile: helix_lending
+model-paths: ["models"]
+models:
+  helix_lending:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

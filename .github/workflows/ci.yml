@@ -1,0 +1,43 @@
+name: ci
+
+# Static gates only — $0, no cloud, no secrets. Proves the repo is internally
+# consistent on every push without needing the source data.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt ruff
+
+      - name: Lint (ruff)
+        run: ruff check src tests
+
+      - name: Compile
+        run: python -m py_compile $(git ls-files 'src/*.py' 'tests/*.py')
+
+      - name: Unit tests
+        run: python -m pytest -q
+
+      - name: Doc-reference contract
+        run: python tests/contract_doc_reference.py README.md debate_log_decision.md "architecture/ADR-*.md"
+
+      - name: REPO_MAP freshness
+        run: python scripts/gen_repo_map.py --check
+
+      - name: dbt parse
+        working-directory: dbt
+        env:
+          DBT_PROFILES_DIR: .
+        run: dbt parse

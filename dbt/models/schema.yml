@@ -1,0 +1,122 @@
+version: 2
+
+sources:
+  - name: main
+    schema: main
+    description: "Raw tables landed by pipeline.py into DuckDB (main schema)."
+    tables:
+      - name: dim_loan
+        description: "SCD2 dimension table for loans (current + historical rows)."
+        columns:
+          - name: loan_id
+            description: "Natural key for the loan."
+          - name: loan_sk
+            description: "Surrogate key (SCD2)."
+          - name: customer_id
+          - name: product_type
+          - name: principal_amount
+          - name: interest_rate
+          - name: term_months
+          - name: origination_date
+          - name: status
+          - name: credit_score
+          - name: is_current
+            description: "TRUE for the active SCD2 row."
+
+      - name: fact_payment
+        description: "Individual payment transactions."
+        columns:
+          - name: payment_id
+            description: "Primary key."
+          - name: loan_id
+          - name: loan_sk
+          - name: amount
+          - name: timestamp
+          - name: tz_assumed
+            description: "TRUE when timezone was inferred rather than explicit."
+
+models:
+  - name: stg_loans
+    description: "Typed + renamed staging layer on top of dim_loan. No business logic."
+    columns:
+      - name: loan_id
+        description: "Natural key for the loan."
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Nullable — customer master not provided in assessment data (10 null rows expected)."
+      - name: product_type
+        data_tests:
+          - not_null
+      - name: principal_amount
+        data_tests:
+          - not_null
+      - name: term_months
+        data_tests:
+          - not_null
+      - name: origination_date
+        data_tests:
+          - not_null
+
+  - name: stg_payments
+    description: "Typed + renamed staging layer on top of fact_payment. No business logic."
+    columns:
+      - name: payment_id
+        description: "Primary key."
+        data_tests:
+          - not_null
+          - unique
+      - name: loan_id
+        data_tests:
+          - not_null
+      - name: amount
+        data_tests:
+          - not_null
+
+  - name: mart_delinquency
+    description: "30-day delinquency rate by loan product type (BQ1)."
+    columns:
+      - name: product_type
+        data_tests:
+          - not_null
+          - unique
+      - name: total_loans
+        data_tests:
+          - not_null
+      - name: delinquent_loans
+        data_tests:
+          - not_null
+      - name: delinquency_rate_30d
+        data_tests:
+          - not_null
+      - name: snapshot_date
+        data_tests:
+          - not_null
+
+  - name: mart_payment_anomaly
+    description: "Loans with payments inconsistent with loan terms (BQ2)."
+    columns:
+      - name: loan_id
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        data_tests:
+          - not_null
+      - name: total_rules_triggered
+        data_tests:
+          - not_null
+
+  - name: mart_source_health
+    description: "Single-row data freshness and completeness summary (BQ3)."
+    columns:
+      - name: loans_row_count
+        data_tests:
+          - not_null
+      - name: payments_row_count
+        data_tests:
+          - not_null
+      - name: snapshot_date
+        data_tests:
+          - not_null

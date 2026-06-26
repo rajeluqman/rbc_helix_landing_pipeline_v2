@@ -1,0 +1,53 @@
+// Helix Lending v2 — star schema (ADR-001)
+// Paste this whole file into https://dbdiagram.io/ to render the ERD.
+// Grain: dim_loan = 1 row / loan_id ; fact_payment = 1 row / payment_id.
+
+Table dim_loan {
+  loan_sk                varchar [pk, note: 'surrogate key = md5(loan_id), SCD2-ready']
+  loan_id               varchar [unique, not null, note: 'natural key']
+  customer_id           varchar [note: 'FK to customer master (not provided); ~10 nulls']
+  product_type          varchar [note: 'normalized lower: personal|auto|mortgage|student']
+  principal_amount      decimal [note: 'USD; negatives quarantined']
+  interest_rate         double
+  term_months           integer
+  origination_date      date    [note: '3 source formats; MM/DD/YYYY data-proven']
+  origination_channel   varchar
+  status                varchar [note: 'active|closed|charged_off|default']
+  credit_score          integer [note: 'from borrower_info JSON; null if parse failed']
+  employment            varchar
+  annual_income         double
+  years_employed        double
+  borrower_info_parse_fail boolean [note: 'TRUE = nulls are DQ artifacts, not missing data']
+  is_current            boolean [note: 'SCD2 flag (population deferred)']
+  valid_from            date
+  valid_to              date
+
+  Note: 'Loan dimension. Conflicting-duplicate loan_ids are quarantined, not merged.'
+}
+
+Table fact_payment {
+  payment_id            varchar [pk, note: 'one row per payment event']
+  loan_id               varchar [not null]
+  loan_sk               varchar [not null, note: 'FK -> dim_loan.loan_sk']
+  amount                double  [note: 'USD; null amounts quarantined']
+  timestamp             timestamptz [note: 'normalized to UTC; tz_assumed flags inferred']
+  payment_method_type   varchar
+  payment_method_last_four varchar
+  payment_method_bank   varchar
+  metadata_source       varchar
+  metadata_user_agent   varchar
+  tz_assumed            boolean [note: 'TRUE = timezone was inferred (~20% of source)']
+
+  Note: 'Payment fact. Orphan payments (no matching loan) are quarantined, excluded here.'
+}
+
+Table quarantine {
+  source                varchar [note: 'loans | payments']
+  row_id                varchar
+  reason                varchar [note: 'conflicting_duplicate|negative_principal|orphan_payment|null_amount']
+  raw_data              varchar [note: 'full original row, JSON — audit trail, never dropped']
+
+  Note: 'Quarantine-not-drop: every rejected row preserved for audit (regulated lending).'
+}
+
+Ref: fact_payment.loan_sk > dim_loan.loan_sk  // many payments to one loan
